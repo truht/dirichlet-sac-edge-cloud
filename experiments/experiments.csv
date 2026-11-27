@@ -1,0 +1,22 @@
+group,paper_element,devices,seeds,episodes,depletion_factor,gpu_flops,task_length,poisson_interarrival,wan_propagation_delay,lan_internal_delay,python,python_overrides,checkpoint_from
+prod-300,Table conv; Table baseline (Proposed); Fig conv; Fig pareto,300,1-6,250,130.0,30000,24,2,0.1,0.005,drl_controller,,
+prod-600,Table conv; Table baseline (Proposed); Fig conv; Fig pareto,600,1-6,250,185.0,30000,24,2,0.1,0.005,drl_controller,,
+prod-900,Table conv; Table baseline (Proposed); Table ablation (With TD3); Table rq1 (Dirichlet); Table rq5 (SAC+TD3); Fig conv; Fig pareto,900,1-6,250,240.0,30000,24,2,0.1,0.005,drl_controller,,
+prod-1200,Table conv; Table baseline (Proposed); Fig conv; Fig pareto,1200,1-6,250,295.0,30000,24,2,0.1,0.005,drl_controller,,
+prod-2000,Table conv; Table baseline (Proposed); Fig conv; Fig pareto,2000,1-6,250,442.0,30000,24,2,0.1,0.005,drl_controller,,
+ablation-noTD3-900,Table ablation (Without TD3),900,1-6,250,240.0,30000,24,2,0.1,0.005,drl_controller,policy_delay=1; target_smoothing_sigma=0.0; target_smoothing_clip=0.0,
+500ep-withTD3-900,Section sec:ablation extended 500-episode run,900,1-6,500,240.0,30000,24,2,0.1,0.005,drl_controller,max_episodes=500,
+500ep-noTD3-900,Section sec:ablation extended 500-episode run,900,1-6,500,240.0,30000,24,2,0.1,0.005,drl_controller,policy_delay=1; target_smoothing_sigma=0.0; target_smoothing_clip=0.0; max_episodes=500,
+gaussoftmax-900,Table rq1 (Gaussian+Softmax),900,1-6,250,300.0,30000,24,2,0.1,0.005,variants/rq1_gaussian_softmax,,
+ppo-900,Table rq5 (PPO),900,1-6,250,300.0,30000,24,2,0.1,0.005,variants/rq5_ppo (train_ppo.py),,
+depl300-900,Control: SAC+TD3 with depletion 300 (not reported in the paper),900,1-6,250,300.0,30000,24,2,0.1,0.005,drl_controller,,
+rq4-300,Table rq4 / Fig rq4 (unseen scale 300),300,1-6,50,130.0,30000,24,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq4-600,Table rq4 / Fig rq4 (unseen scale 600),600,1-6,50,185.0,30000,24,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq4-1200,Table rq4 / Fig rq4 (unseen scale 1200),1200,1-6,50,295.0,30000,24,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq4-2000,Table rq4 / Fig rq4 (unseen scale 2000),2000,1-6,50,442.0,30000,24,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq6-arrival-down,Table rq6 Arrival -20%,900,1-6,50,240.0,30000,24,2.5,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq6-arrival-up,Table rq6 Arrival +33%,900,1-6,50,240.0,30000,24,1.5,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq6-netdelay-down,Table rq6 Delay -25%,900,1-6,50,240.0,30000,24,2,0.075,0.00375,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq6-netdelay-up,Table rq6 Delay +25%,900,1-6,50,240.0,30000,24,2,0.125,0.00625,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq6-tasksize-down,Table rq6 Task size -25%,900,1-6,50,240.0,22500,18,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
+rq6-tasksize-up,Table rq6 Task size +25%,900,1-6,50,240.0,37500,30,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)

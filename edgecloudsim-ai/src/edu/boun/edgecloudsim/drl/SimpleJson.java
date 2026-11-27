@@ -2,8 +2,8 @@
  * Title:        EdgeCloudSim - SimpleJson
  *
  * Description:
- * Minimal JSON writer/reader for the fixed DRL socket protocol
- * (see /PROTOCOL.md at the repo root). Deliberately hand-rolled instead
+ * Minimal JSON writer/reader for the fixed DRL socket protocol.
+ * Deliberately hand-rolled instead
  * of pulling in an external JSON library: the project has no JSON
  * dependency wired into lib/ or the per-app compile.sh scripts, and
  * the message shapes exchanged with the Python DRL controller are
@@ -43,7 +43,8 @@ public final class SimpleJson {
     }
 
     public static String writeTransition(int episode, int timeSlot, double[] nextState,
-                                          double[] completedLatenciesMs, int dropCount, boolean done,
+                                          double[] completedLatenciesMs,
+                                          int dropDeadCount, int dropVramCount, boolean done,
                                           int cloudRoutedCount, int edgeRoutedCount) {
         StringBuilder sb = new StringBuilder(128 + nextState.length * 8 + completedLatenciesMs.length * 8);
         sb.append("{\"type\":\"transition\",\"episode\":").append(episode)
@@ -52,7 +53,13 @@ public final class SimpleJson {
         appendArray(sb, nextState);
         sb.append(",\"completed_latencies_ms\":");
         appendArray(sb, completedLatenciesMs);
-        sb.append(",\"drop_count\":").append(dropCount)
+        // drop_count kept as the sum for backward-compat / reward computation
+        // on the Python side; drop_dead_count/drop_vram_count are the new
+        // per-cause breakdown (battery-dead host vs. no free VRAM), see
+        // DRLEdgeOrchestrator's dropDeadThisSlot/dropVramThisSlot doc.
+        sb.append(",\"drop_dead_count\":").append(dropDeadCount)
+          .append(",\"drop_vram_count\":").append(dropVramCount)
+          .append(",\"drop_count\":").append(dropDeadCount + dropVramCount)
           .append(",\"cloud_routed_count\":").append(cloudRoutedCount)
           .append(",\"edge_routed_count\":").append(edgeRoutedCount)
           .append(",\"done\":").append(done)

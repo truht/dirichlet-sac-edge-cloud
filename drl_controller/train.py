@@ -2,7 +2,7 @@
 Central DRL Controller.
 
 Connects to EdgeCloudSim (Java, TCP server) and runs Max_Episodes worth
-of SAC training. See /PROTOCOL.md for the exact wire protocol.
+of SAC training. The wire protocol is implemented in protocol.py.
 """
 
 import dataclasses
@@ -26,7 +26,7 @@ sys.stdout.reconfigure(line_buffering=True)
 
 
 def extract_energy(state, num_nodes):
-    """E_i sits at offset 4 of each per-host 5-value block (see PROTOCOL.md section 2)."""
+    """E_i sits at offset 4 of each per-host 5-value block."""
     return [state[i * 5 + 4] for i in range(num_nodes)]
 
 
@@ -43,7 +43,7 @@ def run_episode(client, cfg, agent, buffer, episode, msg, norms):
     """
     num_nodes = msg["num_nodes"]
     state = np.array(msg["state"], dtype=np.float32)
-    # REDESIGN (2026-09-26, see reward.py module docstring + Q1 report mục 16):
+    # REDESIGN (2026-09-26, see reward.py module docstring):
     # captured once per episode so fairness can be computed on CUMULATIVE
     # DRAINED energy since episode start (energy_start - energy_now) instead
     # of raw remaining battery -- Jain's index on remaining battery stays
@@ -75,10 +75,10 @@ def run_episode(client, cfg, agent, buffer, episode, msg, norms):
     # changes on the Java side.
     matrix_sum = np.zeros((num_nodes, num_nodes + 1), dtype=np.float64)
 
-    # DIAGNOSTIC (2026-09-22, ed-cd-diag1): accumulate agent.update()'s own
+    # DIAGNOSTIC (2026-09-22, diag1): accumulate agent.update()'s own
     # diagnostics (previously computed but discarded) so we can tell a
     # diverging/exploding critic apart from a critic that has converged
-    # smoothly to a bad policy -- see mục 12 of the Q1 report. Averaged
+    # smoothly to a bad policy. Averaged
     # over however many update() calls happen this episode (0 during the
     # warmup-only portion).
     update_count = 0
@@ -160,7 +160,7 @@ def run_episode(client, cfg, agent, buffer, episode, msg, norms):
             msg["completed_latencies_ms"], drained, msg["drop_count"],
             cfg.cvar_beta, cfg.w1, cfg.w2, cfg.w3, norms,
         )
-        # FIX (2026-09-23, see Q1 report mục 13): scale the reward fed to
+        # FIX (2026-09-23): scale the reward fed to
         # SAC (buffer/return) so Q-value magnitude is well-conditioned for a
         # 256-unit critic -- cvar/fairness/drop_total logging below stays in
         # original physical units (unaffected), only the RL reward signal
@@ -311,9 +311,9 @@ def write_manifest(cfg, agent, norms, num_nodes, state_dim, last_episode):
     """DATASET (2026-09-29): one manifest.json per run, written once at the
     very end (see main()'s finally block) -- everything a future reader
     needs to interpret ep_NNNNN.npz / ep_NNNNN_meta.npz WITHOUT access to
-    this conversation or the code that produced them: full config, the
+    the training run or the code that produced them: full config, the
     state/action schema (authoritative source: DRLEdgeOrchestrator.
-    buildStateVector, see PROTOCOL.md section 2), and RewardNorms' frozen
+    buildStateVector), and RewardNorms' frozen
     mean/var (to de-normalize norm_cvar/norm_inv_fair/norm_drop back to
     physical units from just a checkpoint, without this run's raw log).
     """

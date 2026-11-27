@@ -27,6 +27,7 @@ import edu.boun.edgecloudsim.core.ScenarioFactory;
 import edu.boun.edgecloudsim.drl.DRLEdgeOrchestrator;
 import edu.boun.edgecloudsim.drl.DRLMobileDeviceManager;
 import edu.boun.edgecloudsim.drl.DRLSocketBridge;
+import edu.boun.edgecloudsim.drl.EdgeEnergyManager;
 import edu.boun.edgecloudsim.edge_client.MobileDeviceManager;
 import edu.boun.edgecloudsim.edge_client.mobile_processing_unit.DefaultMobileServerManager;
 import edu.boun.edgecloudsim.edge_client.mobile_processing_unit.MobileServerManager;
@@ -47,19 +48,23 @@ public class DRLScenarioFactory implements ScenarioFactory {
     private final String simScenario;
     private final DRLSocketBridge bridge;
     private final int episode;
+    /** CHARGE-DISCHARGE MODEL: shared across episodes -- see DRLEdgeOrchestrator's doc. */
+    private final EdgeEnergyManager[] energyManagerHolder;
 
     /** Cached so DRLMainApp can inspect isShutdownRequested() after each episode. */
     private DRLEdgeOrchestrator orchestrator;
 
     public DRLScenarioFactory(int numOfMobileDevice, double simulationTime,
                                String orchestratorPolicy, String simScenario,
-                               DRLSocketBridge bridge, int episode) {
+                               DRLSocketBridge bridge, int episode,
+                               EdgeEnergyManager[] energyManagerHolder) {
         this.numOfMobileDevice  = numOfMobileDevice;
         this.simulationTime     = simulationTime;
         this.orchestratorPolicy = orchestratorPolicy;
         this.simScenario        = simScenario;
         this.bridge             = bridge;
         this.episode            = episode;
+        this.energyManagerHolder = energyManagerHolder;
     }
 
     /** GPU/CPU workload set directly in applications.xml (<task_length>, <gpu_flops>, <gpu_vram_mb>). */
@@ -71,7 +76,7 @@ public class DRLScenarioFactory implements ScenarioFactory {
     @Override
     public EdgeOrchestrator getEdgeOrchestrator() {
         if (orchestrator == null) {
-            orchestrator = new DRLEdgeOrchestrator(orchestratorPolicy, simScenario, bridge, episode);
+            orchestrator = new DRLEdgeOrchestrator(orchestratorPolicy, simScenario, bridge, episode, energyManagerHolder);
         }
         return orchestrator;
     }

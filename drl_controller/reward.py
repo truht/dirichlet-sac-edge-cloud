@@ -2,7 +2,7 @@
 
 R_t = -[ w1 * CVaR_beta(D_t) + w2 * (1 / F(E_t+1)) + w3 * P_drop^t ]
 
-REDESIGN (2026-09-26, see Q1 report mục 16): real per-episode statistics
+REDESIGN (2026-09-26): real per-episode statistics
 recomputed from the 18 finished SAC-B runs (seed1, full 400 episodes each)
 showed the raw combined reward is dominated almost entirely by CVaR
 regardless of device count, while drop_count -- the ONE component that
@@ -66,7 +66,7 @@ class EMANorm:
     mismatch that differs by >25x between device levels (see module
     docstring).
 
-    FIX (2026-09-27, diag9 -- see Q1 report mục 18): letting this adapt for
+    FIX (2026-09-27, diag9): letting this adapt for
     the ENTIRE run turned out to be actively harmful for a component the
     policy itself drives (drop_count): as the actor drifted toward a worse
     (higher-drop) policy, this tracker's own mean drifted UP to match,

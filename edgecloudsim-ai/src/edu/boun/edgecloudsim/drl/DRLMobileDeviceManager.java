@@ -4,7 +4,7 @@
  * Description:
  * Thin subclass of FlopMobileDeviceManager (tutorial3_ai_flop track --
  * GPU/CPU workload set directly in applications.xml via DualChannelScheduler,
- * see /PROTOCOL.md for why this track was chosen over gpu_ai/AITask).
+ * as opposed to the older gpu_ai/AITask track).
  * Behaviour is 100% identical to FlopMobileDeviceManager except that it
  * also notifies DRLEdgeOrchestrator when a cloudlet finishes, so the
  * orchestrator can release the VRAM it reserved on the specific

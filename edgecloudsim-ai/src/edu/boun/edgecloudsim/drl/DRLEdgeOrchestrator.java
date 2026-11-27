@@ -4,7 +4,7 @@
  * Description:
  * Replaces tutorial3.SampleEdgeOrchestrator entirely for the SAC-driven
  * scenario. Implements Algorithm 2 (Workload Execution and Strict RAM
- * Constraint Verification) from PROTOCOL.md / introduction.md: every
+ * Constraint Verification): every
  * DELTA_T_SECONDS it exchanges one state/action round-trip with the
  * Python SAC controller over a DRLSocketBridge, then uses the cached
  * N x (N+1) action matrix (N Edge Hosts + Cloud) to route each
@@ -59,7 +59,7 @@ import edu.boun.edgecloudsim.utils.SimUtils;
 
 public class DRLEdgeOrchestrator extends EdgeOrchestrator {
 
-    /** Time-slot length (seconds of simulated time) — see PROTOCOL.md section 6. */
+    /** Time-slot length (seconds of simulated time). */
     private static final double DELTA_T_SECONDS = 5.0;
 
     /** Arbitrary tag, offset to avoid collisions with other SimEntity event tags in the project. */
@@ -67,6 +67,20 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
 
     private final DRLSocketBridge bridge;
     private final int episode;
+
+    /**
+     * CHARGE-DISCHARGE MODEL: EdgeEnergyManager must now persist across
+     * episodes (see EdgeEnergyManager's class doc) instead of being rebuilt
+     * fresh every episode. Real per-host power_w values are only known once
+     * VM objects exist (startEntity(), not initialize() -- see that note),
+     * so this 1-element array is a mutable holder constructed ONCE by
+     * DRLMainApp (outside its episode loop) and threaded down through
+     * DRLScenarioFactory: the FIRST episode to run populates holder[0], every
+     * later episode (including in later DRLEdgeOrchestrator instances --
+     * DRLScenarioFactory still makes a fresh one per episode, only the energy
+     * manager itself is now shared) reuses that same instance untouched.
+     */
+    private final EdgeEnergyManager[] energyManagerHolder;
 
     private int numberOfHost;
     private EdgeEnergyManager energyManager;
@@ -78,7 +92,17 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
     private boolean shutdownRequested = false;
 
     private final List<Double> completedLatenciesMs = new java.util.ArrayList<>();
-    private int dropCountThisSlot = 0;
+    /**
+     * Split from a single combined dropCountThisSlot so the two causes of a
+     * dropped task -- host already battery-dead (energy constraint) vs. no
+     * VM on the target host had enough free VRAM (capacity constraint) --
+     * can be attributed separately in the per-episode log/reward diagnostics
+     * instead of being conflated into one number. Both still feed the same
+     * w3 * drop_count reward penalty (see reward.py); this split is for
+     * logging/analysis only, not a reward-shaping change.
+     */
+    private int dropDeadThisSlot = 0;
+    private int dropVramThisSlot = 0;
     private int cloudRoutedCountThisSlot = 0;
     private int edgeRoutedCountThisSlot = 0;
 
@@ -106,10 +130,12 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
     private final Map<Integer, Double> vmGpuBusySecThisSlot = new HashMap<>();
 
     public DRLEdgeOrchestrator(String policy, String simScenario,
-                                DRLSocketBridge bridge, int episode) {
+                                DRLSocketBridge bridge, int episode,
+                                EdgeEnergyManager[] energyManagerHolder) {
         super(policy, simScenario);
         this.bridge = bridge;
         this.episode = episode;
+        this.energyManagerHolder = energyManagerHolder;
     }
 
     // =======================================================================
@@ -183,7 +209,14 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
     @Override
     public void startEntity() {
         wlanToHostId = buildWlanToHostMap();
-        energyManager = new EdgeEnergyManager(buildPowerBudgetPerHost(), usableSeconds());
+        // CHARGE-DISCHARGE MODEL: build only on the very first episode; every
+        // later episode reuses the SAME instance (see energyManagerHolder's
+        // doc) so battery levels persist and find their own equilibrium
+        // instead of resetting to full every episode.
+        if (energyManagerHolder[0] == null) {
+            energyManagerHolder[0] = new EdgeEnergyManager(buildPowerBudgetPerHost(), usableSeconds());
+        }
+        energyManager = energyManagerHolder[0];
 
         try {
             double[] s1 = buildStateVector();
@@ -215,7 +248,7 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
     @Override
     public void shutdownEntity() { /* socket lifecycle owned by DRLMainApp, spans all episodes */ }
 
-    /** True once Python has sent "shutdown" instead of an action (see PROTOCOL.md 4.4). */
+    /** True once Python has sent "shutdown" instead of an action. */
     public boolean isShutdownRequested() {
         return shutdownRequested;
     }
@@ -233,13 +266,15 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
         double[] latencies = completedLatenciesMs.stream().mapToDouble(Double::doubleValue).toArray();
 
         try {
-            bridge.sendTransition(episode, timeSlot, nextState, latencies, dropCountThisSlot, done,
+            bridge.sendTransition(episode, timeSlot, nextState, latencies,
+                    dropDeadThisSlot, dropVramThisSlot, done,
                     cloudRoutedCountThisSlot, edgeRoutedCountThisSlot);
         } catch (IOException e) {
             throw new RuntimeException("DRL socket failure sending transition", e);
         }
         completedLatenciesMs.clear();
-        dropCountThisSlot = 0;
+        dropDeadThisSlot = 0;
+        dropVramThisSlot = 0;
         cloudRoutedCountThisSlot = 0;
         edgeRoutedCountThisSlot = 0;
         vmCpuBusySecThisSlot.clear();
@@ -265,7 +300,7 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
         // over the same DRLSocketBridge.
     }
 
-    /** Returns the next action matrix, or null if Python sent "shutdown" (see PROTOCOL.md 4.4). */
+    /** Returns the next action matrix, or null if Python sent "shutdown". */
     private double[][] tryReceiveAction() {
         try {
             return bridge.receiveActionOrNullOnShutdown();
@@ -284,7 +319,7 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
     }
 
     // =======================================================================
-    // State vector (see PROTOCOL.md section 2)
+    // State vector
     // =======================================================================
 
     private double[] buildStateVector() {
@@ -419,7 +454,7 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
         // Energy constraint (agreed extension of Constraint C5): a dead host cannot
         // compute, whether serving its own local task or a remote one.
         if (energyManager.isDead(j)) {
-            dropCountThisSlot++;
+            dropDeadThisSlot++;
             return null;
         }
 
@@ -432,7 +467,7 @@ public class DRLEdgeOrchestrator extends EdgeOrchestrator {
 
         if (vm == null) {
             if (isRemote) {
-                dropCountThisSlot++; // no VM on host j had enough free VRAM
+                dropVramThisSlot++; // no VM on host j had enough free VRAM
             }
             return null;
         }

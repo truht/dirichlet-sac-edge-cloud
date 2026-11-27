@@ -22,6 +22,23 @@
   14 edge datacenters, 8 VMs per host (same topology as tutorial3)
 -->
 <edge_devices>
+	<!-- Global battery model parameters, read once by EdgeEnergyManager
+	     (edu.boun.edgecloudsim.drl), same values for every host. Formulas:
+	       draw(t)   = P_idle + (P_max - P_idle) * utilization(t), P_idle = power_w * idle_power_fraction
+	       charge(t) = power_w * charge_rate_fraction
+	       capacity  = power_w * episodeDurationSec * depletion_factor
+	     See EdgeEnergyManager's class doc for the equilibrium-utilization
+	     derivation and the 2026-08-29 severity-test rationale for these
+	     particular values (charge_rate_fraction raised 0.145->0.22,
+	     depletion_factor raised 0.9->5.0 after the first charge-discharge
+	     smoke test showed dead-drops dominating for 116+ episodes with no
+	     recovery). All three optional, falls back to idle_power_fraction=0.10,
+	     charge_rate_fraction=0.145, depletion_factor=0.9 if absent. -->
+	<energy_model>
+		<idle_power_fraction>0.10</idle_power_fraction>
+		<charge_rate_fraction>0.0</charge_rate_fraction>
+		<depletion_factor>240.0</depletion_factor>
+	</energy_model>
 	<datacenter arch="x86" os="Linux" vmm="Xen">
 		<costPerBw>0.1</costPerBw>
 		<costPerSec>3.0</costPerSec>
@@ -47,7 +64,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -57,7 +74,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -67,7 +84,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -77,7 +94,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -87,7 +104,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -97,7 +114,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -107,7 +124,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -117,7 +134,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -149,7 +166,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -159,7 +176,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -169,7 +186,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -179,7 +196,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -189,7 +206,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -199,7 +216,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -209,7 +226,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -219,7 +236,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -251,7 +268,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -261,7 +278,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -271,7 +288,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -281,7 +298,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -291,7 +308,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -301,7 +318,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -311,7 +328,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -321,7 +338,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -353,7 +370,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -363,7 +380,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -373,7 +390,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -383,7 +400,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -393,7 +410,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -403,7 +420,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -413,7 +430,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -423,7 +440,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -455,7 +472,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -465,7 +482,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -475,7 +492,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -485,7 +502,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -495,7 +512,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -505,7 +522,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -515,7 +532,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -525,7 +542,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -557,7 +574,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -567,7 +584,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -577,7 +594,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -587,7 +604,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -597,7 +614,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -607,7 +624,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -617,7 +634,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -627,7 +644,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -659,7 +676,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -669,7 +686,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -679,7 +696,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -689,7 +706,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -699,7 +716,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -709,7 +726,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -719,7 +736,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -729,7 +746,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -761,7 +778,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -771,7 +788,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -781,7 +798,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -791,7 +808,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -801,7 +818,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -811,7 +828,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -821,7 +838,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -831,7 +848,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -863,7 +880,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -873,7 +890,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -883,7 +900,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -893,7 +910,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -903,7 +920,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -913,7 +930,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -923,7 +940,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -933,7 +950,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -965,7 +982,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -975,7 +992,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -985,7 +1002,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -995,7 +1012,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1005,7 +1022,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1015,7 +1032,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1025,7 +1042,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1035,7 +1052,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -1067,7 +1084,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1077,7 +1094,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1087,7 +1104,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1097,7 +1114,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1107,7 +1124,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1117,7 +1134,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1127,7 +1144,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1137,7 +1154,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -1169,7 +1186,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1179,7 +1196,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1189,7 +1206,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1199,7 +1216,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1209,7 +1226,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1219,7 +1236,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1229,7 +1246,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1239,7 +1256,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -1271,7 +1288,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1281,7 +1298,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1291,7 +1308,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1301,7 +1318,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1311,7 +1328,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1321,7 +1338,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1331,7 +1348,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1341,7 +1358,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>
@@ -1373,7 +1390,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1383,7 +1400,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1393,7 +1410,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1403,7 +1420,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1413,7 +1430,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1423,7 +1440,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1433,7 +1450,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 					<VM vmm="Xen">
@@ -1443,7 +1460,7 @@
 						<ram>2000</ram>
 						<storage>50000</storage>
 						<gpu_mips>135000</gpu_mips>  <!-- TX2 GPU: 0.75 TFLOPS × 0.18 × 10^6 MFLOPS -->
-						<vram_mb>8192</vram_mb>       <!-- TX2: 8 GB unified LPDDR4 -->
+						<vram_mb>1300</vram_mb>       <!-- CHARGE-DISCHARGE TEST: reduced from 8192, matches validated ablation hybrid config -->
 						<power_w>15</power_w>         <!-- TX2 power budget, DRL battery model -->
 					</VM>
 				</VMs>

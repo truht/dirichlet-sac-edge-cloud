@@ -55,7 +55,7 @@
         <data_upload>150</data_upload>                <!-- ảnh 224x224 JPEG ≈ 150 KB -->
         <data_download>4</data_download>              <!-- kết quả top-5 ≈ 4 KB -->
         <task_length>24</task_length>                 <!-- *** CPU MI (tiền xử lý) — kênh CPU *** -->
-        <gpu_flops>10178</gpu_flops>                  <!-- *** GPU MFLOP (inference) đặt thẳng — kênh GPU *** -->
+        <gpu_flops>30000</gpu_flops>                  <!-- CHARGE-DISCHARGE TEST: tang ~3x tu 10178 (da kiem chung tao routing skew that) -->
         <gpu_vram_mb>650</gpu_vram_mb>                <!-- *** VRAM/task (MB), field mới cho DRL Constraint C5 ***
                                                              ResNet-50 batch=1 ~0.65GB (weights+activations), đặt
                                                              thẳng như gpu_flops — KHÔNG tính toán -->

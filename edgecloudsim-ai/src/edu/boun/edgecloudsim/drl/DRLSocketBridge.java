@@ -3,7 +3,7 @@
  *
  * Description:
  * TCP server-side bridge to the Central DRL Coordinator (Python client).
- * Implements the wire protocol defined in /PROTOCOL.md: Java opens the
+ * Implements the wire protocol: Java opens the
  * ServerSocket and accepts exactly once, before the episode loop starts,
  * then reuses the same connection for every episode of training.
  *
@@ -27,7 +27,7 @@ import java.util.Map;
 /**
  * Server-side half of the DRL &lt;-&gt; EdgeCloudSim socket protocol.
  *
- * <p>Lifecycle (see /PROTOCOL.md section 5): construct once, call
+ * <p>Lifecycle: construct once, call
  * {@link #waitForClient()} once before the {@code Max_Episodes} loop,
  * then call {@link #sendEpisodeStart}/{@link #sendTransition} and
  * {@link #receiveActionOrNullOnShutdown()} once per time-slot for the
@@ -59,10 +59,10 @@ public class DRLSocketBridge implements Closeable {
     }
 
     public void sendTransition(int episode, int timeSlot, double[] nextState,
-                                double[] completedLatenciesMs, int dropCount, boolean done,
+                                double[] completedLatenciesMs, int dropDeadCount, int dropVramCount, boolean done,
                                 int cloudRoutedCount, int edgeRoutedCount) throws IOException {
-        send(SimpleJson.writeTransition(episode, timeSlot, nextState, completedLatenciesMs, dropCount, done,
-                cloudRoutedCount, edgeRoutedCount));
+        send(SimpleJson.writeTransition(episode, timeSlot, nextState, completedLatenciesMs,
+                dropDeadCount, dropVramCount, done, cloudRoutedCount, edgeRoutedCount));
     }
 
     private void send(String json) throws IOException {

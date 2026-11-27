@@ -1,4 +1,4 @@
-"""Socket client implementing /PROTOCOL.md.
+"""Socket client for the simulator's DRL bridge.
 
 Java (EdgeCloudSim) is the TCP server; this process connects once as the
 client, before the episode loop starts, and reuses the connection for the
@@ -33,7 +33,7 @@ class EdgeCloudSimClient:
         })
 
     def send_shutdown(self):
-        """Optional early stop -- see /PROTOCOL.md section 4.4."""
+        """Optional early stop."""
         self._send({"type": "shutdown"})
 
     def _send(self, message):

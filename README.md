@@ -23,6 +23,9 @@ the manuscript's Data Availability and Conclusion sections.
     device-count scales (300-2000) reported in the paper.
   - `train.py`, `protocol.py` — training loop entry point and the
     JSON wire protocol used to talk to the simulator (see below).
+  - `variants/` — the files of the ablation and evaluation runs that differ
+    from the production controller (Gaussian+Softmax actor, PPO, frozen-policy
+    evaluation). See `REPRODUCE.md`.
 
 - `edgecloudsim-ai/` — the simulation environment, built as a modification of
   [EdgeCloudSim](https://github.com/CagataySonmez/EdgeCloudSim)
@@ -35,14 +38,27 @@ the manuscript's Data Availability and Conclusion sections.
     authors' prior conference paper (ATC 2026) as Section 3.1 of this
     manuscript.
   - `src/edu/boun/edgecloudsim/applications/drl_app/` and
-    `scripts/drl_app/` — the application wiring and run scripts used for
-    every experiment reported in the paper.
+    `scripts/drl_app/` — the application wiring and the production
+    configuration (900-device scale) of the SAC+TD3 runs. The other
+    experiment groups differ in a few values; see `experiments/`.
+  - `src/edu/boun/edgecloudsim/baseline/`,
+    `src/edu/boun/edgecloudsim/applications/baseline_app/` and
+    `scripts/baseline_app/` — the four non-learning heuristics compared
+    against in the paper, with their configuration.
   - `lib/` — third-party build dependencies bundled by upstream EdgeCloudSim
     (CloudSim, Commons Math, Colt, Weka, jFuzzyLogic).
 
 - `figures/` — scripts that regenerate the paper's result figures directly
   from the verified numbers in the manuscript's tables (e.g. `make_pareto.py`
   regenerates the Pareto scatter figure from Table 4).
+
+- `experiments/` — `experiments.csv` (parameters of every experiment group
+  and the paper table it feeds) and `make_config.py` (generates the simulator
+  configuration of a group).
+
+- `REPRODUCE.md`, `CONFIG_BY_EXPERIMENT.md` — how to run each experiment, and
+  why the parameters of the final runs differ from the earlier exploratory
+  runs reported in the chronology table of the paper.
 
 ## What is NOT included here
 
@@ -53,15 +69,44 @@ the corresponding link.
 
 ## Build and run
 
-The Java side is an Eclipse project (`.classpath`/`.project` included) that
-depends on the JARs in `edgecloudsim-ai/lib/`. For the general EdgeCloudSim
-build/run workflow (Eclipse import, `compile.sh`/`runner.sh` conventions),
-see the upstream project's documentation; `scripts/drl_app/compile.sh` and
-`scripts/drl_app/runner.sh` follow the same convention for this application.
+**Start with [`REPRODUCE.md`](REPRODUCE.md)**: it gives the build commands, the
+command line of every kind of run (SAC+TD3 training, ablations, frozen-policy
+evaluations, heuristic baselines) and reference values to check a reproduction
+against. The configuration of each experiment group, and the reason why some
+parameters differ between groups, is in
+[`CONFIG_BY_EXPERIMENT.md`](CONFIG_BY_EXPERIMENT.md).
 
 The Python side requires PyTorch; `drl_controller/train.py` is the entry
 point and `protocol.py` documents the JSON message format exchanged with the
 Java simulator over the socket bridge.
+
+### Why several configurations?
+
+The reported results come from several groups of runs made over a few months
+(production runs at five scales, ablations, evaluations of a frozen policy,
+heuristic baselines). The simulator parameters that differ between groups are
+listed in `experiments/experiments.csv`, and the configuration of any group is
+produced with `python3 experiments/make_config.py --group <name> --out <dir>`.
+The default configuration in `edgecloudsim-ai/scripts/drl_app/config/` is the
+production configuration of the 900-device scale. The first release of this
+repository contained an older exploratory configuration, which has been
+replaced (see `CONFIG_BY_EXPERIMENT.md`, Section 2).
+
+## Versions
+
+Two versions of this repository are available, and both remain accessible.
+
+| Version | What it contains | Link |
+|---|---|---|
+| `v1.0.0` | The initial release, made at submission time (Zenodo DOI [10.5281/zenodo.24034606](https://doi.org/10.5281/zenodo.24034606)). Its simulator sources and configuration are an earlier, exploratory generation. | [tree/v1.0.0](https://github.com/truht/dirichlet-sac-edge-cloud/tree/v1.0.0) |
+| `v1.1` (this version) | The simulator sources and configuration of the runs that produced the numbers reported in the paper, the heuristic baselines, the controller variants of the ablations, and the documentation of every experiment group. | [tree/v1.1](https://github.com/truht/dirichlet-sac-edge-cloud/tree/v1.1) |
+
+The controller in `drl_controller/` is the same in both versions: only
+comments and docstrings differ.
+The changes between the two versions are listed in
+[compare/v1.0.0...v1.1](https://github.com/truht/dirichlet-sac-edge-cloud/compare/v1.0.0...v1.1).
+`CONFIG_BY_EXPERIMENT.md` (Section 2) explains which configuration generation
+each version contains and why the parameters differ.
 
 ## Citation
 

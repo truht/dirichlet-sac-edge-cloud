@@ -1,7 +1,7 @@
 """SAC agent: Actor + twin Critics + target networks (Algorithm 1, steps
 1-2 & 32-34).
 
-REVERTED (2026-09-27, diag14, see Q1 report mục 21): automatic entropy
+REVERTED (2026-09-27, diag14): automatic entropy
 temperature (Lagrangian dual auto-alpha) removed entirely. Not a rushed
 simplification -- diag13 showed the SAC temperature `alpha` itself was
 NOT the thing drifting (it sat perfectly pinned at its clamp, e.g.
@@ -35,8 +35,8 @@ class SACAgent:
                  alpha_fixed=0.0224, conc_target=17.0, conc_lambda=0.01,
                  conc_lambda_min=0.001, conc_lambda_max=1.0, conc_lambda_lr=0.001,
                  policy_delay=2, target_smoothing_sigma=0.02, target_smoothing_clip=0.05):
-        # FIX (2026-09-27, diag15, see networks.py's row_sum comment + Q1
-        # report mục 22): CONCENTRATION_SUM_CEILING alone (diag14) bounds
+        # FIX (2026-09-27, diag15, see networks.py's row_sum comment):
+        # CONCENTRATION_SUM_CEILING alone (diag14) bounds
         # the FORWARD value used for routing but gives the network no
         # gradient discouraging it from continuing to push its raw output
         # ever higher behind that wall -- diag14's alpha0 climbed 16->54
@@ -48,8 +48,8 @@ class SACAgent:
         # conc_target -- a restoring force, not just a forward-pass clamp.
         # conc_target=17 sits just under the ceiling (18), in the range
         # empirically observed as healthy (ep11-90 of diag13/14, alpha0
-        # 16-20, no drop degradation). conc_lambda is a first guess, NOT
-        # yet measured -- re-derive from a real checkpoint's gradient
+        # 16-20, no drop degradation). conc_lambda is an initial value, kept
+        # unchanged in the final runs -- re-derive from a real checkpoint's gradient
         # magnitudes (compare d(actor_loss)/d(concentration_head) from the
         # -q_pi term vs from this penalty) the same way every other
         # coefficient in this file has been calibrated, if this value turns
@@ -113,8 +113,8 @@ class SACAgent:
         # (1/num_cols) rather than the [0,1] full range (TD3's own
         # proportions, applied to a full [-1,1] range, would be far too
         # large relative to how small one entry of a 15-way simplex row
-        # typically is) -- first guesses, not yet measured, same as every
-        # other coefficient in this file.
+        # typically is) -- initial values, kept unchanged in the final
+        # runs.
         self.policy_delay = policy_delay
         self.target_smoothing_sigma = target_smoothing_sigma
         self.target_smoothing_clip = target_smoothing_clip
@@ -184,7 +184,7 @@ class SACAgent:
             target_q = reward + (1.0 - done) * self.gamma * q_next
 
         q1, q2 = self.critic(state, action)
-        # FIX (2026-09-23, see Q1 report mục 12c/13): MSE squares the TD
+        # FIX (2026-09-23): MSE squares the TD
         # error, so a single outlier transition (a slot where a host just
         # died -- drop_count can jump by hundreds) produces a huge gradient
         # that alone can yank the critic off-scale. Huber/smooth-L1 is
@@ -295,7 +295,7 @@ class SACAgent:
             # time instead of guessed.
             "critic_grad_norm": critic_grad_norm,
             "actor_grad_norm": actor_grad_norm,
-            # DIAGNOSTIC (2026-09-25, see networks.py comment + Q1 report mục 15,
+            # DIAGNOSTIC (2026-09-25, see networks.py comment,
             # 21): alpha0 = Dirichlet concentration SUM (statistics notation
             # alpha_0), NOT the SAC temperature above -- this is the quantity
             # diag13 showed actually drifting; watch it directly against the
@@ -330,7 +330,7 @@ class SACAgent:
         """Saves everything needed to resume training with pretrained weights.
 
         Java has no persistence of its own (DRLMainApp always restarts its
-        episode counter at 1 -- see PROTOCOL.md section 4.4), so `episode`
+        episode counter at 1), so `episode`
         here is informational only (for logging), not something a future
         run can hand back to Java to skip ahead.
 

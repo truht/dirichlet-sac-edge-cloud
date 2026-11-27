@@ -1,7 +1,7 @@
 """Actor and Critic networks for the SAC policy (Algorithm 1).
 
 Action space: an N x (N+1) matrix, row i a probability distribution over
-N Edge Hosts + Cloud (see /PROTOCOL.md section 3). The naive "Gaussian +
+N Edge Hosts + Cloud. The naive "Gaussian +
 softplus + divide-by-row-sum" approach is NOT used here: that
 normalization step is not invertible (many raw vectors map to the same
 normalized row), so the log-density needed for SAC's entropy term cannot
@@ -18,7 +18,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.distributions import Dirichlet
 
-# FIX (2026-09-27, diag12/13, see Q1 report mục 20): this comment's own
+# FIX (2026-09-27, diag12/13): this comment's own
 # prediction ("log_prob can blow up") was realized in diag12 -- log_prob
 # reached 1000+ (vs the normal ~25-51 range) once the actor got pushed
 # toward a corner where several entries sat near the OLD floor of 1e-3.
@@ -53,7 +53,7 @@ CONCENTRATION_FLOOR = 1.0
 # actually drives peak log-density -- 30 (~2x the uniform Dirichlet's
 # alpha_0=15) still allows meaningfully confident rows while keeping
 # log Gamma(alpha_0) small and stable (~71 vs ~4605 at alpha_0=750).
-# FIX (2026-09-27, diag14, see Q1 report mục 21): diag13 (floor=1.0, alpha
+# FIX (2026-09-27, diag14): diag13 (floor=1.0, alpha
 # fixed/pinned at 0.0224) showed this ceiling being reached progressively
 # more often over ~130+ episodes (clip_frac 0.22->0.49) even with alpha's
 # SAC-temperature entropy pressure held constant -- the actor's own
@@ -128,7 +128,7 @@ class Actor(nn.Module):
         # keeps the entropy bonus on a fixed, per-decision scale regardless
         # of how many hosts N the topology has.
         log_prob = dist.log_prob(action).mean(dim=-1)
-        # DIAGNOSTIC (2026-09-25, see Q1 report mục 15): raw PRE-ceiling
+        # DIAGNOSTIC (2026-09-25): raw PRE-ceiling
         # alpha_0 (row_sum) and how often CONCENTRATION_SUM_CEILING=30 is
         # actually being hit -- the actor_grad collapse observed empirically
         # across all 3 completed device levels (300/600/900, actor_grad

@@ -5,8 +5,8 @@
 # DRLMainApp itself loops over Max_Episodes internally (Algorithm 1), all
 # within a single JVM process sharing one persistent socket connection to
 # the Python drl_controller. Start drl_controller/train.py BEFORE running
-# this script — DRLMainApp blocks waiting for it to connect (see
-# /PROTOCOL.md section 1).
+# this script — DRLMainApp blocks waiting for it to connect.
+#
 
 script_root_path="$(cd "$(dirname "$0")" && pwd)"
 

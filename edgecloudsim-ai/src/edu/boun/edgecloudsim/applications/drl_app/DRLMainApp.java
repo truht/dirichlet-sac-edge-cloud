@@ -3,7 +3,7 @@
  *
  * Description:
  * Entry point for the SAC-driven offloading simulation (Algorithm 1 +
- * Algorithm 2, see /PROTOCOL.md and /introduction.md). Opens the
+ * Algorithm 2). Opens the
  * DRLSocketBridge exactly once, before the episode loop -- matching
  * Algorithm 1 step 4, which establishes the socket connection before
  * "FOR episode = 1 TO Max_Episodes" -- then runs one fresh CloudSim
@@ -35,15 +35,17 @@ import edu.boun.edgecloudsim.utils.SimLogger;
 public class DRLMainApp {
 
     public static final int    EXPECTED_NUM_OF_ARGS = 4;
+    /** Legacy 4-arg form + optional port/maxEpisodes overrides for multi-instance deployment (see main()). */
+    public static final int    EXPECTED_NUM_OF_ARGS_WITH_PORT = 6;
     public static final String APPLICATION_FOLDER   = "drl_app";
     // NOTE: port 5000 conflicts with macOS ControlCenter/AirPlay Receiver,
     // which binds it by default -- verified during smoke testing on this
     // machine. 6000 avoids that collision; keep in sync with
     // drl_controller/config.py's Config.port.
-    public static final int    SOCKET_PORT           = 6000;
+    public static final int    SOCKET_PORT           = 6003;
 
     /**
-     * Max_Episodes is NOT sent over the socket (see PROTOCOL.md section 4.4)
+     * Max_Episodes is NOT sent over the socket
      * -- keep this in sync with drl_controller/config.py's Config.max_episodes.
      */
     public static final int MAX_EPISODES = 5000;
@@ -53,8 +55,21 @@ public class DRLMainApp {
         SimLogger.enablePrintLog();
 
         String configFile, outputFolder, edgeDevicesFile, applicationsFile;
+        int port = SOCKET_PORT;
+        int maxEpisodes = MAX_EPISODES;
 
-        if (args.length == EXPECTED_NUM_OF_ARGS) {
+        if (args.length == EXPECTED_NUM_OF_ARGS_WITH_PORT) {
+            // Usage: config edgeDevices applications outputFolder port maxEpisodes --
+            // lets one shared compiled build run many parallel instances (e.g. an
+            // ablation sweep) without per-copy source edits/recompiles, each only
+            // differing in its socket port, output folder, and episode budget.
+            configFile       = args[0];
+            edgeDevicesFile  = args[1];
+            applicationsFile = args[2];
+            outputFolder     = args[3];
+            port             = Integer.parseInt(args[4]);
+            maxEpisodes      = Integer.parseInt(args[5]);
+        } else if (args.length == EXPECTED_NUM_OF_ARGS) {
             configFile       = args[0];
             edgeDevicesFile  = args[1];
             applicationsFile = args[2];
@@ -83,15 +98,27 @@ public class DRLMainApp {
         SimLogger.printLine("Duration per episode: " + SS.getSimulationTime() / 60 + " min"
                 + " (warm up: " + SS.getWarmUpPeriod() / 60 + " min)"
                 + " - #devices: " + numOfMobileDevice
-                + " - Max_Episodes: " + MAX_EPISODES);
+                + " - Max_Episodes: " + maxEpisodes + " - Port: " + port);
         SimLogger.printLine("----------------------------------------------------------------------");
 
-        DRLSocketBridge bridge = new DRLSocketBridge(SOCKET_PORT);
+        DRLSocketBridge bridge = new DRLSocketBridge(port);
         bridge.waitForClient();
+
+        // CHARGE-DISCHARGE MODEL: created ONCE, outside the episode loop, so
+        // battery levels persist across all episodes instead of resetting to
+        // full every episode -- see EdgeEnergyManager's class doc and
+        // CONFIG_BY_EXPERIMENT.md for
+        // why the old per-episode-reset design left too little headroom for
+        // w2 to show a detectable effect. Actual construction still happens
+        // lazily inside DRLEdgeOrchestrator.startEntity() on episode 1 (real
+        // per-host power_w values aren't known until VM objects exist), this
+        // array is just the shared slot every episode's factory is handed.
+        edu.boun.edgecloudsim.drl.EdgeEnergyManager[] energyManagerHolder =
+                new edu.boun.edgecloudsim.drl.EdgeEnergyManager[1];
 
         int episode = 1;
         try {
-            for (; episode <= MAX_EPISODES; episode++) {
+            for (; episode <= maxEpisodes; episode++) {
                 String episodeOutputFolder = outputFolder + "/ep" + episode;
                 if (SS.getFileLoggingEnabled()) {
                     SimLogger.enableFileLog();
@@ -104,12 +131,13 @@ public class DRLMainApp {
 
                 CloudSim.init(2, Calendar.getInstance(), false, 0.01);
                 DRLScenarioFactory factory = new DRLScenarioFactory(
-                        numOfMobileDevice, SS.getSimulationTime(), "SAC", scenario, bridge, episode);
+                        numOfMobileDevice, SS.getSimulationTime(), "SAC", scenario, bridge, episode,
+                        energyManagerHolder);
                 SimManager manager = new SimManager(factory, numOfMobileDevice, scenario, "SAC");
                 manager.startSimulation();
 
                 if (episode == 1 || episode % 10 == 0) {
-                    SimLogger.printLine("Episode " + episode + "/" + MAX_EPISODES + " finished.");
+                    SimLogger.printLine("Episode " + episode + "/" + maxEpisodes + " finished.");
                 }
 
                 if (factory.wasShutdownRequested()) {
@@ -127,6 +155,6 @@ public class DRLMainApp {
         Date batchEnd = Calendar.getInstance().getTime();
         SimLogger.printLine("----------------------------------------------------------------------");
         SimLogger.printLine("DRL training finished at " + df.format(batchEnd)
-                + " after " + Math.min(episode, MAX_EPISODES) + " episode(s).");
+                + " after " + Math.min(episode, maxEpisodes) + " episode(s).");
     }
 }

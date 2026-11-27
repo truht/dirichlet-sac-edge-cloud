@@ -1,8 +1,8 @@
 """Hyperparameters for the Central DRL Coordinator (Algorithm 1).
 
 Kept in a plain dataclass so every value can be overridden from a single
-place. Max_Episodes is NOT sent over the socket (see /PROTOCOL.md section
-4.4) -- it must be kept in sync with whatever the Java side's own config
+place. Max_Episodes is NOT sent over the socket
+-- it must be kept in sync with whatever the Java side's own config
 uses.
 """
 
@@ -23,12 +23,12 @@ class Config:
     gamma: float = 0.99
     tau: float = 0.005
     lr: float = 3e-4
-    # FIX (2026-09-23, ed-cd-diag2 -- see Q1 report mục 12/13): diag1 showed
+    # FIX (2026-09-23, diag2): diag1 showed
     # critic_loss/q_pi growing ~unboundedly from episode ~10 onward (1.7k ->
     # 320k by ep91), tracking real behavior collapsing in lockstep (fairness
     # 0.90->0.42, dead-drops 0->24k) -- classic off-policy Q-overestimation
     # spiral, not convergence to a genuinely-bad-but-stable policy (ablation
-    # A vs B, mục 12b, already ruled out "reward under-penalizes drops").
+    # A vs B, already ruled out "reward under-penalizes drops").
     # critic_lr lower than actor/alpha's `lr` so the (currently unstable)
     # critic's errors propagate into the policy more slowly while the other
     # fixes below take hold.
@@ -45,7 +45,7 @@ class Config:
     device: str = "cpu"  # set to "cuda" if a GPU is available
 
     # FIX (2026-09-23): raw per-slot reward (return/108) empirically measured
-    # across ed-cd-A1..A6 (n=6, 2400 episode-samples): healthy/random-policy
+    # across runs A1..A6 (n=6, 2400 episode-samples): healthy/random-policy
     # phase ~-130 (std~1.3), full range across the run [-550,-130], mean
     # -359 (std 107) -- i.e. reward was NEVER normalized/scaled, so Q (a
     # discounted sum over up to 108 steps at gamma=0.99, discount factor
@@ -60,9 +60,9 @@ class Config:
     # physical units for interpretability.
     reward_scale: float = 0.01
 
-    # FIX round 2 (2026-09-23, see Q1 report mục 14): the FIRST widening
+    # FIX round 2 (2026-09-23): the FIRST widening
     # (log_alpha_max=5, i.e. alpha<=148.4) was itself a bug, not a fix --
-    # ALL 12 production runs (ed-sac-300/900-s1..s6) AND diag2 hit this
+    # ALL 12 production runs (300/900 devices, 6 seeds) AND diag2 hit this
     # exact ceiling (alpha=148.4132), because log_prob sits persistently
     # (if only by ~0.01-0.02) ABOVE -target_entropy every single update --
     # entropy never quite reaches the target, so alpha_loss's gradient sign
@@ -77,8 +77,8 @@ class Config:
     # alpha <= 0.1*86/25.2 ~= 0.34 -> log_alpha_max ~= -1.1. log_alpha_min
     # left wide (drift is always upward in every run observed, never down,
     # so the lower bound has caused no issue).
-    # REMOVED (2026-09-27, diag14, see sac/agent.py module docstring + Q1
-    # report mục 21): automatic entropy temperature tuning (log_alpha_min/
+    # REMOVED (2026-09-27, diag14, see sac/agent.py module docstring):
+    # automatic entropy temperature tuning (log_alpha_min/
     # max, target_entropy_scale) dropped entirely. diag13 showed the SAC
     # temperature itself was NOT what drifted -- it sat perfectly pinned at
     # its clamp (0.0224) for 150+ consecutive episodes; what actually
@@ -117,7 +117,7 @@ class Config:
     # clamped to [conc_lambda_min, conc_lambda_max] as a hard safety net
     # (never trust an auto-tuned quantity fully unbounded -- the exact
     # lesson diag9-13 already paid for once with log_alpha). All three
-    # *_lr/*_min/*_max values are first guesses, not yet measured -- watch
+    # *_lr/*_min/*_max values are initial values (unchanged in the final runs) -- watch
     # the new conc_lambda print field against alpha0/q_pi to see whether it
     # tracks the growing violation as intended.
     conc_lambda: float = 0.01
@@ -139,14 +139,14 @@ class Config:
     target_smoothing_clip: float = 0.05    # hard clip on that noise (~75% of a typical entry)
 
     # Checkpointing -- Java has no persistence of its own (restarts its episode
-    # counter at 1 every run, see PROTOCOL.md 4.4), so this only carries the
+    # counter at 1 every run), so this only carries the
     # SAC agent's learned weights across separate train.py invocations, not
     # the episode count itself.
     checkpoint_dir: str = "checkpoints"
     checkpoint_every: int = 2  # episodes -- tight, data-safety practice for a cloud ablation batch
 
-    # Transition-level logging (2026-09-29, offline-RL dataset -- see Q1
-    # report mục 23): the per-episode print in train.py covers cross-run
+    # Transition-level logging (2026-09-29, offline-RL dataset):
+    # the per-episode print in train.py covers cross-run
     # comparison, but has no per-step (state, action, reward, next_state)
     # record -- the replay buffer holding those lives only in RAM and is
     # discarded every restart. Turned ON for diag19+ / the eventual
@@ -155,7 +155,7 @@ class Config:
     # w1/w2/w3, etc.) WITHOUT needing to re-run the simulation later.
     #
     # TWO files per episode, deliberately split (discussed at length before
-    # implementing -- see conversation, not reproduced here):
+    # implementing):
     #   ep_NNNNN.npz      -- the standard 5-key offline-RL tuple (states,
     #                        actions, rewards, next_states, dones), the
     #                        ONLY file a generic/off-the-shelf offline-RL
@@ -185,7 +185,7 @@ class Config:
     # episode), written once at the very end (see main()'s finally block,
     # after norms are certainly frozen and the run's true final episode
     # count is known): full config dump, the state/action schema (which
-    # index means what -- see PROTOCOL.md section 2 / DRLEdgeOrchestrator.
+    # index means what -- see DRLEdgeOrchestrator.
     # buildStateVector for the authoritative source), and RewardNorms'
     # frozen mean/var (needed to de-normalize norm_cvar/norm_fair/norm_drop
     # back to physical units if a future reader only has the checkpoint's
@@ -197,8 +197,8 @@ class Config:
 
     # Reward (Algorithm 1, step 27)
     cvar_beta: float = 0.90
-    # REDESIGN (2026-09-26, see reward.py module docstring + Q1 report mục
-    # 16): superseded the old hand-picked raw-scale weights below. Recomputed
+    # REDESIGN (2026-09-26, see reward.py module docstring):
+    # superseded the old hand-picked raw-scale weights below. Recomputed
     # directly from all 18 finished SAC-B logs (seed1, full 400 episodes):
     # CVaR ate 97.5-99.3% of the raw combined-reward magnitude at EVERY
     # device level (300/600/900) despite varying by only 0.34-1.04% relative
@@ -213,7 +213,7 @@ class Config:
     # knobs (each component contributes comparable variance at 1:1:1) rather
     # than magnitude-compensation hacks that must be re-derived per device
     # count. Old raw-scale history (w1 0.01->0.1->0.5, w2=w3=1.0) kept only
-    # in git-blame/report mục 12-13, not reproduced here -- it no longer
+    # in the revision history, not reproduced here -- it no longer
     # means the same thing under normalization.
     w1: float = 1.0
     w2: float = 1.0
@@ -226,7 +226,7 @@ class Config:
     # bottleneck now that alpha's runaway-growth bug is fixed.
     # CHARGE-DISCHARGE ABLATION (2026-08-29, cloud): 400 matches the original
     # w2/w3 ablation's protocol for direct comparability (see
-    # experiments/2026-08-29_w2w3_ablation/README.md) -- the local Mac smoke
+    # CONFIG_BY_EXPERIMENT.md) -- the local smoke
     # test showed the first battery death around ep51 and clear recovery by
     # ep98 under these same energy_model parameters, so 400 leaves ~350
     # episodes of post-first-death data per run, plenty for a last-50-episode-
