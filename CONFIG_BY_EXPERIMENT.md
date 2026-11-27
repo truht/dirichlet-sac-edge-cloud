@@ -31,7 +31,7 @@ the configuration of a group is generated with `experiments/make_config.py`.
 | Table rq5 (PPO) | SAC+TD3 arm: `prod-900`; PPO arm: `ppo-900` | 900 | 250 | 6 | 240 / **300** |
 | Table rq4 (unseen scales) | `rq4-300/600/1200/2000`, compared with `prod-<scale>` | 300 / 600 / 1200 / 2000 | 50 (evaluation) | 6 | 130 / 185 / 295 / 442 |
 | Table rq6 (perturbations) | `rq6-arrival-down/up`, `rq6-netdelay-down/up`, `rq6-tasksize-down/up` | 900 | 50 (evaluation) | 6 | 240 |
-| Not in the paper: control for the 240/300 difference | `depl300-900` | 900 | 250 | 6 | 300 |
+| Control for the 240/300 difference (paper, Limitations, paragraph "Evaluation fairness") | `depl300-900` | 900 | 250 | 6 | 300 |
 
 Perturbations of Table rq6, relative to the baseline value in parentheses:
 
@@ -137,7 +137,7 @@ depletion 300. Since no host died in any of these runs (`dead` is 0 in all
 seeds of `prod-900`, `ablation-noTD3-900`, `gaussoftmax-900`, `ppo-900` and
 `depl300-900`), the battery does not constrain the policy in either setting.
 To check whether 240 vs 300 matters, we ran the production controller with
-depletion 300 (`depl300-900`, not reported in the paper):
+depletion 300 (`depl300-900`; the paper reports this comparison in the Limitations section, paragraph "Evaluation fairness"):
 
 | Metric (last 50 episodes, 6 seeds) | `prod-900` (240) | `depl300-900` (300) |
 |---|---|---|
@@ -147,8 +147,9 @@ depletion 300 (`depl300-900`, not reported in the paper):
 | drops per episode | 329.1 | 320.6 |
 
 The differences are small compared with the effects reported between arms in
-Tables rq1 and rq5. This control is descriptive; no statistical test was run
-on it.
+Tables rq1 and rq5. The paper reports this comparison with a Welch's t-test
+for the drop count (329.1 to 320.6, p = 0.63, d = -0.29) and states that no
+other metric shifts significantly.
 
 ## 5. How the numbers in the paper were checked against the logs
 

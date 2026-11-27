@@ -9,7 +9,7 @@ ablation-noTD3-900,Table ablation (Without TD3),900,1-6,250,240.0,30000,24,2,0.1
 500ep-noTD3-900,Section sec:ablation extended 500-episode run,900,1-6,500,240.0,30000,24,2,0.1,0.005,drl_controller,policy_delay=1; target_smoothing_sigma=0.0; target_smoothing_clip=0.0; max_episodes=500,
 gaussoftmax-900,Table rq1 (Gaussian+Softmax),900,1-6,250,300.0,30000,24,2,0.1,0.005,variants/rq1_gaussian_softmax,,
 ppo-900,Table rq5 (PPO),900,1-6,250,300.0,30000,24,2,0.1,0.005,variants/rq5_ppo (train_ppo.py),,
-depl300-900,Control: SAC+TD3 with depletion 300 (not reported in the paper),900,1-6,250,300.0,30000,24,2,0.1,0.005,drl_controller,,
+depl300-900,Control: SAC+TD3 with depletion 300 (reported in the paper; Limitations - Evaluation fairness),900,1-6,250,300.0,30000,24,2,0.1,0.005,drl_controller,,
 rq4-300,Table rq4 / Fig rq4 (unseen scale 300),300,1-6,50,130.0,30000,24,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
 rq4-600,Table rq4 / Fig rq4 (unseen scale 600),600,1-6,50,185.0,30000,24,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)
 rq4-1200,Table rq4 / Fig rq4 (unseen scale 1200),1200,1-6,50,295.0,30000,24,2,0.1,0.005,variants/rq4_rq6_eval,,prod-900 (same seed)

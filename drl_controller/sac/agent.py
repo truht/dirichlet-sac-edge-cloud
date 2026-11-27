@@ -295,8 +295,8 @@ class SACAgent:
             # time instead of guessed.
             "critic_grad_norm": critic_grad_norm,
             "actor_grad_norm": actor_grad_norm,
-            # DIAGNOSTIC (2026-09-25, see networks.py comment,
-            # 21): alpha0 = Dirichlet concentration SUM (statistics notation
+            # DIAGNOSTIC (2026-09-25, see networks.py comment):
+            # alpha0 = Dirichlet concentration SUM (statistics notation
             # alpha_0), NOT the SAC temperature above -- this is the quantity
             # diag13 showed actually drifting; watch it directly against the
             # new, tighter CONCENTRATION_SUM_CEILING (networks.py).
