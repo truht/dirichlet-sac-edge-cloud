@@ -56,9 +56,10 @@ the manuscript's Data Availability and Conclusion sections.
   and the paper table it feeds) and `make_config.py` (generates the simulator
   configuration of a group).
 
-- `REPRODUCE.md`, `CONFIG_BY_EXPERIMENT.md` — how to run each experiment, and
-  why the parameters of the final runs differ from the earlier exploratory
-  runs reported in the chronology table of the paper.
+- `REPRODUCE.md`, `CONFIG_BY_EXPERIMENT.md`, `DEVELOPMENT_LOG.md` — how to run
+  each experiment, why the parameters of the final runs differ from the earlier
+  exploratory runs reported in the chronology table of the paper, and the dated
+  log of the changes made to the code and settings.
 
 ## What is NOT included here
 

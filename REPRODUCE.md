@@ -224,3 +224,82 @@ Provenance of the commands and of the remaining numbers:
   PPO runs were not kept.
 * The RANDOM column and the 600/1200/2000-device cells of Table baseline, the
   statistical tests (t, p, d) and the figures are as printed in the paper.
+
+## 11. Hyperparameters and environment settings
+
+The values below are those of `drl_controller/config.py` and of the controller
+and simulator sources in this repository. They are the same in all production
+runs; the settings that change between experiment groups are listed in
+`CONFIG_BY_EXPERIMENT.md` and `experiments/experiments.csv`.
+
+**Controller (SAC with a Dirichlet policy, TD3 mechanisms)**
+
+| Item | Value |
+|---|---|
+| Actor | MLP, 2 hidden layers of 256 units (ReLU); output: concentration of a Dirichlet distribution for each of the N rows (N x (N+1) = 14 x 15 = 210 outputs) |
+| Concentration | `softplus(x) + 1.0` (floor 1.0); each row is rescaled so that its sum does not exceed 18 (`CONCENTRATION_SUM_CEILING`) |
+| Critics | two Q-networks, each an MLP with 2 hidden layers of 256 units (ReLU) on the concatenated state and action |
+| Optimiser | Adam; actor learning rate 3e-4, critic learning rate 1e-4 |
+| Discount factor | 0.99 |
+| Target-network update rate | 0.005 |
+| Replay buffer / batch size / warm-up | 100 000 transitions / 256 / 1 000 steps |
+| Temperature | fixed, 0.0224 (no temperature loss) |
+| Critic loss | Huber (smooth L1, beta = 1) summed over the two critics |
+| Gradient-norm clip | 10 (actor and critics) |
+| Delayed updates | actor, concentration weight and target networks every 2 critic updates (`policy_delay`) |
+| Target-policy smoothing | Gaussian noise, sigma 0.02, clipped to +/-0.05; entries clamped to at least 1e-8; rows renormalised |
+| Concentration penalty | target row sum 17.0; weight starts at 0.01, adapted by dual ascent (step 0.001, range [0.001, 1.0]) |
+| Reward scale | 0.01 (applied to the scalar reward before it enters the replay buffer) |
+
+**Reward**
+
+| Item | Value |
+|---|---|
+| Components | CVaR (beta = 0.90) of the response times of the tasks completed in a decision slot; inverse Jain fairness of the energy drained by each host since the start of the episode; number of dropped tasks in the slot |
+| Normalisation | each component standardised with a running mean and variance (exponential moving average, decay 0.999, epsilon 1e-4) that is estimated during the random-action warm-up and frozen when learning starts |
+| Weights | w1 = w2 = w3 = 1.0 |
+
+**Environment (production configuration, `scripts/drl_app/config`)**
+
+| Item | Value |
+|---|---|
+| Edge hosts / actions | 14 hosts (Jetson TX2 profile) plus the cloud; state of 71 values (14 hosts x 5 values: queue length, free CPU %, free GPU %, free RAM GB, remaining battery %; plus the elapsed fraction of the episode) |
+| Time | episode of 10 simulated minutes with 1 minute of warm-up; one routing decision every 5 s (108 decision slots per episode) |
+| `vram_mb` per host | 1300 |
+| `gpu_flops` of the inference task | 30000 (`task_length` 24) |
+| Task arrival | Poisson, `poisson_interarrival` = 2 (seconds) |
+| Network | `wan_propagation_delay` 0.1 s, `lan_internal_delay` 0.005 s |
+| Battery | `idle_power_fraction` 0.10, `charge_rate_fraction` 0.0, `depletion_factor` 130 / 185 / 240 / 295 / 442 for 300 / 600 / 900 / 1200 / 2000 devices |
+| SLA (`max_delay_requirement`) | 0.1 s |
+| Episodes | 250 (400 for the heuristic baselines) |
+| Seeds | 6 per group |
+
+## 12. Development history and which code produced which results
+
+The controller and the simulator were developed iteratively over nearly two
+months (about eight weeks, from August to October 2026): each instability
+described in the manuscript was diagnosed, fixed in the code, and then checked
+with new runs before the next change. The exploratory and diagnostic runs of
+the chronology therefore used intermediate versions of the code, together with
+the simulator configuration generations A and B described in
+`CONFIG_BY_EXPERIMENT.md`.
+
+Only the final version of the code is released here. The production controller
+was frozen in late September 2026 and was used, unchanged, for the production
+runs, the TD3 ablation, the 500-episode runs and the depletion control. The
+Gaussian+Softmax and PPO ablations and the frozen-policy evaluations use small
+variants of it, added in October 2026 (the files that differ are in
+`drl_controller/variants/`). The heuristic baselines run on the simulator's
+`baseline_app`. The dated comments in `drl_controller/config.py`,
+`drl_controller/sac/agent.py` and `drl_controller/reward.py` record the
+successive changes (for example the standardisation of the reward components
+on 26 September, and the target-policy smoothing and the concentration penalty
+on 27 and 28 September), so that the intermediate stages can be reconstructed
+from the comments if needed. The intermediate versions themselves are not part
+of this release.
+
+The complete log, with the values of the parameters before and after each
+change, the dates, and the experiment groups run at each stage, is in
+`DEVELOPMENT_LOG.md`. The released production controller corresponds to the
+state after the change of 28 September 2026; the October items are the
+variants in `drl_controller/variants/`.
