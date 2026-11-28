@@ -227,6 +227,8 @@ Provenance of the commands and of the remaining numbers:
 
 ## 11. Hyperparameters and environment settings
 
+The same tables are available as a stand-alone file, `HYPERPARAMETERS.md`.
+
 The values below are those of `drl_controller/config.py` and of the controller
 and simulator sources in this repository. They are the same in all production
 runs; the settings that change between experiment groups are listed in

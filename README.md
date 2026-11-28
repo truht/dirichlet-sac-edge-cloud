@@ -7,6 +7,13 @@ Sustainable Computing across the Cloud-Edge Continuum".
 This repository is released independently of the review outcome, as stated in
 the manuscript's Data Availability and Conclusion sections.
 
+**Quick links:** [`HYPERPARAMETERS.md`](HYPERPARAMETERS.md) (all controller,
+reward and environment settings) ·
+[`REPRODUCE.md`](REPRODUCE.md) (how to build and run) ·
+[`CONFIG_BY_EXPERIMENT.md`](CONFIG_BY_EXPERIMENT.md) (settings of each experiment
+group) · [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) (dated history of the
+parameters).
+
 ## Contents
 
 - `drl_controller/` — the Dirichlet-parameterized SAC+TD3 routing controller
@@ -56,7 +63,8 @@ the manuscript's Data Availability and Conclusion sections.
   and the paper table it feeds) and `make_config.py` (generates the simulator
   configuration of a group).
 
-- `REPRODUCE.md`, `CONFIG_BY_EXPERIMENT.md`, `DEVELOPMENT_LOG.md` — how to run
+- `HYPERPARAMETERS.md`, `REPRODUCE.md`, `CONFIG_BY_EXPERIMENT.md`,
+  `DEVELOPMENT_LOG.md` — the settings of the controller and environment, how to run
   each experiment, why the parameters of the final runs differ from the earlier
   exploratory runs reported in the chronology table of the paper, and the dated
   log of the changes made to the code and settings.
